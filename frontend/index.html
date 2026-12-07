@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Personal Notes Manager — Create, organize, search, and manage your personal notes.">
+  <title>Personal Notes Manager</title>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="app-shell">
+    <!-- Sidebar / Responsive Navigation Drawer -->
+    <aside id="app-sidebar" class="sidebar" popover="manual" aria-label="Primary navigation">
+      <div class="sidebar-header">
+        <a href="#/dashboard" class="brand" data-nav="dashboard">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+              <line x1="10" y1="9" x2="8" y2="9"></line>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">NoteSpace</span>
+            <span class="brand-sub">Personal Notes</span>
+          </span>
+        </a>
+        <button
+          type="button"
+          id="drawer-close"
+          class="icon-btn drawer-close-btn"
+          aria-label="Close navigation menu"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-cta">
+        <a href="#/create" class="btn btn-primary btn-block" data-nav="create">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Add Note</span>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Workspace">
+        <p class="sidebar-section-label">Workspace</p>
+        <ul class="nav-list">
+          <li>
+            <a href="#/dashboard" class="nav-link is-active" data-nav="dashboard" aria-current="page">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+              <span>All Notes</span>
+              <span class="nav-badge" id="sidebar-note-count">0</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/create" class="nav-link" data-nav="create">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+              <span>Create Note</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- UI Preview Controls (Phase 1 State Inspection) -->
+      <div class="sidebar-footer">
+        <div class="preview-panel">
+          <p class="preview-title">UI State Preview</p>
+          <p class="preview-desc">Inspect loading, error, and empty states using sample notes.</p>
+          <div class="preview-actions">
+            <button type="button" class="btn btn-ghost btn-xs" id="preview-loading-btn">Loading State</button>
+            <button type="button" class="btn btn-ghost btn-xs" id="preview-error-btn">Error Banner</button>
+            <button type="button" class="btn btn-ghost btn-xs" id="preview-empty-btn">Empty State</button>
+            <button type="button" class="btn btn-ghost btn-xs" id="preview-reset-btn">Reset Samples</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Backdrop fallback for mobile drawer when popover top-layer isn't active -->
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+    <!-- Main Workspace Area -->
+    <div class="app-main" id="app-main">
+      <header class="app-header">
+        <div class="header-left">
+          <button
+            type="button"
+            id="drawer-open"
+            class="icon-btn drawer-open-btn"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="app-sidebar"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="header-titles">
+            <h1 id="header-title" class="header-title">All Notes</h1>
+            <p id="header-subtitle" class="header-subtitle">Manage your ideas, plans, and quick references</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" id="refresh-notes-btn" class="btn btn-secondary btn-sm" aria-label="Refresh notes">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span class="hide-on-mobile">Refresh</span>
+          </button>
+          <a href="#/create" id="header-add-btn" class="btn btn-primary btn-sm" data-nav="create">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Add Note</span>
+          </a>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content" tabindex="-1">
+        <!-- Global Error Alert Banner -->
+        <div id="global-error-banner" class="alert alert-error" role="alert" hidden>
+          <div class="alert-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+          </div>
+          <div class="alert-body">
+            <p class="alert-title" id="global-error-title">Unable to load notes</p>
+            <p class="alert-message" id="global-error-message">Something went wrong while communicating with the server. Please try again.</p>
+          </div>
+          <div class="alert-actions">
+            <button type="button" id="error-retry-btn" class="btn btn-secondary btn-xs">Retry</button>
+            <button type="button" id="error-dismiss-btn" class="icon-btn" aria-label="Dismiss error message">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view-section" aria-labelledby="header-title">
+          <div class="toolbar">
+            <div class="search-field">
+              <label for="search-input" class="visually-hidden">Search notes</label>
+              <span class="search-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </span>
+              <input
+                type="search"
+                id="search-input"
+                class="search-input"
+                placeholder="Search notes by title or content..."
+                autocomplete="off"
+              >
+              <button
+                type="button"
+                id="search-clear-btn"
+                class="search-clear-btn"
+                aria-label="Clear search"
+                hidden
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+
+            <div class="toolbar-meta">
+              <p id="notes-count-label" class="notes-count-label">Showing 0 notes</p>
+              <div class="sort-control">
+                <label for="sort-select" class="visually-hidden">Sort notes</label>
+                <select id="sort-select" class="select-input">
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                  <option value="title">Title (A–Z)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Loading Skeleton State -->
+          <div id="dashboard-loading" class="notes-grid" aria-busy="true" aria-label="Loading notes" hidden>
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="skeleton-line skeleton-title"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line skeleton-short"></div>
+              <div class="skeleton-footer">
+                <div class="skeleton-pill"></div>
+                <div class="skeleton-actions"></div>
+              </div>
+            </div>
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="skeleton-line skeleton-title"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line skeleton-short"></div>
+              <div class="skeleton-footer">
+                <div class="skeleton-pill"></div>
+                <div class="skeleton-actions"></div>
+              </div>
+            </div>
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="skeleton-line skeleton-title"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line skeleton-short"></div>
+              <div class="skeleton-footer">
+                <div class="skeleton-pill"></div>
+                <div class="skeleton-actions"></div>
+              </div>
+            </div>
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="skeleton-line skeleton-title"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line skeleton-short"></div>
+              <div class="skeleton-footer">
+                <div class="skeleton-pill"></div>
+                <div class="skeleton-actions"></div>
+              </div>
+            </div>
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="skeleton-line skeleton-title"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line skeleton-short"></div>
+              <div class="skeleton-footer">
+                <div class="skeleton-pill"></div>
+                <div class="skeleton-actions"></div>
+              </div>
+            </div>
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="skeleton-line skeleton-title"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line skeleton-short"></div>
+              <div class="skeleton-footer">
+                <div class="skeleton-pill"></div>
+                <div class="skeleton-actions"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Empty State: No Notes Created -->
+          <div id="empty-no-notes" class="empty-state" hidden>
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="12" y1="18" x2="12" y2="12"></line>
+                <line x1="9" y1="15" x2="15" y2="15"></line>
+              </svg>
+            </div>
+            <h2 class="empty-title">No notes yet</h2>
+            <p class="empty-description">Your workspace is clean and ready. Create your first note to capture ideas, study summaries, or action items.</p>
+            <div class="empty-actions">
+              <a href="#/create" class="btn btn-primary" data-nav="create">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Create First Note</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Empty State: Search Has No Matches -->
+          <div id="empty-no-results" class="empty-state" hidden>
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </div>
+            <h2 class="empty-title">No matching notes</h2>
+            <p class="empty-description" id="empty-search-desc">No notes matched your search. Try different keywords or clear your filter.</p>
+            <div class="empty-actions">
+              <button type="button" id="empty-clear-search-btn" class="btn btn-secondary">Clear Search</button>
+            </div>
+          </div>
+
+          <!-- Notes Grid -->
+          <div id="notes-grid" class="notes-grid" aria-live="polite"></div>
+        </section>
+
+        <!-- VIEW 2: CREATE NOTE -->
+        <section id="view-create" class="view-section" aria-labelledby="create-page-heading" hidden>
+          <div class="page-nav-row">
+            <a href="#/dashboard" class="back-link" data-nav="dashboard">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Back to Dashboard</span>
+            </a>
+          </div>
+
+          <div class="surface-card form-card">
+            <div class="form-card-header">
+              <h2 id="create-page-heading" class="form-heading">Create New Note</h2>
+              <p class="form-subheading">Add a clear title and detailed content. Required fields are marked.</p>
+            </div>
+
+            <form id="create-note-form" class="note-form">
+              <div class="field">
+                <div class="label-row">
+                  <label for="create-title" class="field-label">Title <span class="required-mark" aria-hidden="true">*</span></label>
+                  <span id="create-title-count" class="char-counter">0 / 120</span>
+                </div>
+                <span id="create-title-hint" class="field-hint">Give your note a concise, searchable title (up to 120 characters).</span>
+                <input
+                  type="text"
+                  id="create-title"
+                  name="title"
+                  class="text-input"
+                  placeholder="e.g., Sprint Planning Meeting Notes"
+                  required
+                  maxlength="120"
+                  aria-describedby="create-title-hint"
+                  data-error="create-title-error"
+                >
+                <div id="create-title-error" class="error-msg">
+                  <span role="img" aria-label="Error">!</span> Please enter a note title.
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="label-row">
+                  <label for="create-content" class="field-label">Content <span class="required-mark" aria-hidden="true">*</span></label>
+                  <span id="create-content-count" class="char-counter">0 chars</span>
+                </div>
+                <span id="create-content-hint" class="field-hint">Write the full body of your note. Line breaks are preserved.</span>
+                <textarea
+                  id="create-content"
+                  name="content"
+                  class="textarea-input"
+                  rows="10"
+                  placeholder="Write your note here..."
+                  required
+                  aria-describedby="create-content-hint"
+                  data-error="create-content-error"
+                ></textarea>
+                <div id="create-content-error" class="error-msg">
+                  <span role="img" aria-label="Error">!</span> Please enter note content.
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <a href="#/dashboard" class="btn btn-secondary" data-nav="dashboard">Cancel</a>
+                <button type="submit" id="create-submit-btn" class="btn btn-primary">
+                  <span>Save Note</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- VIEW 3: VIEW NOTE -->
+        <section id="view-detail" class="view-section" aria-labelledby="detail-note-title" hidden>
+          <div class="page-nav-row page-nav-split">
+            <a href="#/dashboard" class="back-link" data-nav="dashboard">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Back to Dashboard</span>
+            </a>
+
+            <div class="detail-actions" id="detail-actions">
+              <a href="#/dashboard" id="detail-edit-btn" class="btn btn-secondary btn-sm">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+                <span>Edit</span>
+              </a>
+              <button type="button" id="detail-delete-btn" class="btn btn-danger-outline btn-sm">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+                <span>Delete</span>
+              </button>
+            </div>
+          </div>
+
+          <article id="detail-article" class="surface-card detail-card">
+            <header class="detail-header">
+              <span class="detail-badge">Personal Note</span>
+              <h2 id="detail-note-title" class="detail-title">Note Title</h2>
+              <div class="detail-meta">
+                <span class="meta-item">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <span>Created <time id="detail-note-date" datetime=""></time></span>
+                </span>
+                <span class="meta-dot" aria-hidden="true">•</span>
+                <span class="meta-item" id="detail-word-count">0 words</span>
+              </div>
+            </header>
+            <div class="detail-divider"></div>
+            <div id="detail-note-content" class="detail-content"></div>
+          </article>
+
+          <div id="detail-not-found" class="empty-state" hidden>
+            <h2 class="empty-title">Note not found</h2>
+            <p class="empty-description">This note may have been deleted or the link is no longer valid.</p>
+            <div class="empty-actions">
+              <a href="#/dashboard" class="btn btn-primary" data-nav="dashboard">Return to Dashboard</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: EDIT NOTE -->
+        <section id="view-edit" class="view-section" aria-labelledby="edit-page-heading" hidden>
+          <div class="page-nav-row">
+            <a href="#/dashboard" id="edit-back-link" class="back-link">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Back to Note</span>
+            </a>
+          </div>
+
+          <div id="edit-form-card" class="surface-card form-card">
+            <div class="form-card-header">
+              <h2 id="edit-page-heading" class="form-heading">Edit Note</h2>
+              <p id="edit-page-subtitle" class="form-subheading">Update your note details below.</p>
+            </div>
+
+            <form id="edit-note-form" class="note-form">
+              <input type="hidden" id="edit-note-id" name="id">
+
+              <div class="field">
+                <div class="label-row">
+                  <label for="edit-title" class="field-label">Title <span class="required-mark" aria-hidden="true">*</span></label>
+                  <span id="edit-title-count" class="char-counter">0 / 120</span>
+                </div>
+                <span id="edit-title-hint" class="field-hint">Give your note a concise, searchable title (up to 120 characters).</span>
+                <input
+                  type="text"
+                  id="edit-title"
+                  name="title"
+                  class="text-input"
+                  placeholder="Enter note title"
+                  required
+                  maxlength="120"
+                  aria-describedby="edit-title-hint"
+                  data-error="edit-title-error"
+                >
+                <div id="edit-title-error" class="error-msg">
+                  <span role="img" aria-label="Error">!</span> Please enter a note title.
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="label-row">
+                  <label for="edit-content" class="field-label">Content <span class="required-mark" aria-hidden="true">*</span></label>
+                  <span id="edit-content-count" class="char-counter">0 chars</span>
+                </div>
+                <span id="edit-content-hint" class="field-hint">Edit the full body of your note. Line breaks are preserved.</span>
+                <textarea
+                  id="edit-content"
+                  name="content"
+                  class="textarea-input"
+                  rows="10"
+                  placeholder="Write your note here..."
+                  required
+                  aria-describedby="edit-content-hint"
+                  data-error="edit-content-error"
+                ></textarea>
+                <div id="edit-content-error" class="error-msg">
+                  <span role="img" aria-label="Error">!</span> Please enter note content.
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="button" id="edit-cancel-btn" class="btn btn-secondary">Cancel</button>
+                <button type="submit" id="edit-submit-btn" class="btn btn-primary">
+                  <span>Save Changes</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div id="edit-not-found" class="empty-state" hidden>
+            <h2 class="empty-title">Note not found</h2>
+            <p class="empty-description">Unable to edit this note because it no longer exists.</p>
+            <div class="empty-actions">
+              <a href="#/dashboard" class="btn btn-primary" data-nav="dashboard">Return to Dashboard</a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal Dialog (Native <dialog>) -->
+  <dialog id="delete-dialog" class="confirm-dialog" aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-desc">
+    <div class="dialog-body">
+      <div class="dialog-icon-danger" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+      <div class="dialog-text">
+        <h1 id="delete-dialog-title" class="dialog-title">Delete note?</h1>
+        <p id="delete-dialog-desc" class="dialog-desc">
+          Are you sure you want to delete <strong id="delete-note-name">this note</strong>? This action cannot be undone.
+        </p>
+      </div>
+    </div>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Cancel</button>
+      <button type="submit" value="confirm" class="btn btn-danger">Delete Note</button>
+    </form>
+  </dialog>
+
+  <!-- Toast Notifications Region -->
+  <div id="toast-region" class="toast-region" role="region" aria-label="Notifications"></div>
+  <p class="visually-hidden">Screen reader notifications</p>
+  <div id="toast-announcer" class="visually-hidden" aria-live="polite"></div>
+
+  <script src="./js/app.js"></script>
+</body>
+</html>
+
